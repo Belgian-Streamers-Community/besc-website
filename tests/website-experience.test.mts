@@ -15,11 +15,11 @@ test('Website 18-20: default off and production cannot reuse private creator/par
  assert.equal(model.experienceEnabled({}),false);assert.equal(model.experienceEnabled({BESC_WEBSITE_EXPERIENCE_ENABLED:'true'}),true);
  const f=model.websiteFeatures({BESC_PUBLIC_WEBSITE_ENABLED:'true',BESC_CREATOR_PLATFORM_ENABLED:'true',BESC_PARTNER_PLATFORM_ENABLED:'true',BESC_PLATFORM_INTAKE_ENABLED:'true',BESC_WEBSITE_STAGING_ENABLED:'true'});assert.equal(f.creators,false);assert.equal(f.partners,false);assert.equal(f.staging,false);assert.equal(f.intake,false);
 });
-test('Website navigation: seven ordered groups, correct blog naming and no speculative programme links',async()=>{
- const f=fixture();const result=await reader.readWebsiteCatalog(f.port,features);assert.deepEqual(Array.from(result.navigation.groups,g=>g.label),structure.websiteGroups.map(g=>g.label));const links=result.navigation.groups.flatMap(g=>g.children);assert.ok(links.some(l=>l.label==='Nieuws & BESC-blog'&&l.href==='/nieuws'));assert.ok(result.navigation.footer.some(l=>l.href==='/privacy'));assert.ok(!JSON.stringify(result.navigation).match(/Academy|NEXT UP|Originals|Cares|nieuwsbrief|winkelmand|bestellingen/));
+test('Website navigation: five ordered groups, correct blog naming and no speculative programme links',async()=>{
+ const f=fixture();const result=await reader.readWebsiteCatalog(f.port,features);assert.deepEqual(Array.from(result.navigation.groups,g=>g.label),structure.websiteGroups.map(g=>g.label).filter(label=>label!=='Shop'));assert.deepEqual(structure.websiteGroups.map(g=>g.label),['Voor creators','Events','Voor partners','Over BESC','Shop']);const links=result.navigation.groups.flatMap(g=>g.children);assert.ok(links.some(l=>l.label==='Nieuws & BESC-blog'&&l.href==='/nieuws'));assert.ok(result.navigation.footer.some(l=>l.href==='/privacy'));assert.ok(!JSON.stringify(result.navigation).match(/Academy|NEXT UP|Originals|Cares|nieuwsbrief|winkelmand|bestellingen/));
 });
 test('Website navigation: no unreleased CMS pages, disabled feature links or empty parent groups',async()=>{
- const f=fixture();f.data.pages=[];const result=await reader.readWebsiteCatalog(f.port,{...features,pages:false,creators:false,partners:false,vacancies:false,intake:false,contact:false,delegation:false});assert.deepEqual(Array.from(result.navigation.groups,g=>g.label),['Events','Media & Impact']);assert.ok(!f.calls.length);assert.ok(!JSON.stringify(result.navigation).includes('/creators'));
+ const f=fixture();f.data.pages=[];const result=await reader.readWebsiteCatalog(f.port,{...features,pages:false,creators:false,partners:false,vacancies:false,intake:false,contact:false,delegation:false});assert.deepEqual(Array.from(result.navigation.groups,g=>g.label),['Voor creators','Events']);assert.ok(!f.calls.length);assert.ok(!JSON.stringify(result.navigation).includes('/creators'));
 });
 test('Website catalog: bounded page cursor traversal, duplicates and loops never become a false complete inventory',async()=>{
  const f=fixture();let calls=0;f.port.pages=async()=>{calls++;return {items:[],next_cursor:'cursor'+calls};};const result=await reader.readWebsiteCatalog(f.port,features);assert.equal(calls,3);assert.equal(result.incomplete,true);
@@ -50,12 +50,12 @@ test('Website return paths: private external redirects and encoded bypasses are 
 test('Sitemap aliases preserve one source/profile and never route media delivery through a generic page',()=>{
  for(const [path,slug]of Object.entries(structure.pageSources)){assert.equal(structure.websitePageSource(path),slug);assert.equal(structure.websitePagePath(slug),path);}
  assert.equal(structure.websitePageSource('/fotoalbums/lokaal'),'fotoalbum-lokaal');assert.equal(structure.websitePagePath('fotoalbum-lokaal'),'/fotoalbums/lokaal');for(const path of ['/media/file','/api/x','/auth/callback','/fotoalbums/../private'])assert.equal(structure.websitePageSource(path),null);
- const crumbs=structure.websiteBreadcrumbs('/nieuws/voorbeeld','Voorbeeld');assert.equal(crumbs.map(c=>c.label).join(' > '),'Home > Media & Impact > Nieuws & BESC-blog > Voorbeeld');
+ const crumbs=structure.websiteBreadcrumbs('/nieuws/voorbeeld','Voorbeeld');assert.equal(crumbs.map(c=>c.label).join(' > '),'Home > Voor creators > Nieuws & BESC-blog > Voorbeeld');
 });
 test('Real homepage render retains ordered sections, avoids invented defaults and uses canonical profiles',async()=>{
  const f=fixture();const home=await reader.readWebsiteHome(f.port,features);const Home=load('src/components/website-home.tsx').WebsiteHomeView as React.ComponentType<{initial:unknown}>;const html=renderToStaticMarkup(React.createElement(Home,{initial:home}));
  for(const href of ['/creators/testfixture-creator','/nieuws/testfixture-nieuws','/samenwerkingen/testfixture-partner'])assert.ok(html.includes(href),href);
- const order=['Kies jouw ingang','Binnenkort bij BESC','Ontdek onze creators','Nieuws &amp; BESC-blog','Dit is BESC','Doe mee','Samenwerkingen','Media en impact'];let previous=-1;for(const heading of order){const found=html.indexOf(heading,previous+1);assert.ok(found>previous,heading);previous=found;}assert.ok(!html.includes('TESTFIXTURE eigen aanvraag'));assert.ok(!html.includes('volgers'));
+ const order=['De community voor Belgische streamers en creators','Uit het streamteam','Wat kan je bij BESC doen?','Binnenkort','Van de blog','Met steun van'];let previous=-1;for(const heading of order){const found=html.indexOf(heading,previous+1);assert.ok(found>previous,heading);previous=found;}assert.ok(!html.includes('TESTFIXTURE eigen aanvraag'));assert.ok(!html.includes('volgers'));
 });
 test('Fixture content conforms to real page, creator, partner and own-account contracts',()=>{
  const f=experienceFixture();for(const page of f.pages)assert.ok((load('src/lib/site-content-contract.ts') as typeof import('../src/lib/site-content-contract')).pagePublicationSchema.safeParse(page).success,page.slug);
