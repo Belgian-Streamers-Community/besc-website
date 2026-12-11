@@ -1,6 +1,7 @@
 'use client';
 import {useEffect,useState} from 'react';
 import {pageListSchema,pagePublicationSchema,type PagePublication} from '@/lib/site-content-contract';
+import {pageActions} from '@/lib/besc-links';
 type Data={schema_version:'besc-platform-publication-v1';items:PagePublication[];next_cursor:string|null}|PagePublication;
 export function SitePageView({initial,path,query='',listingPath='/'}:{initial:Data;path:string;query?:string;listingPath?:string}){
  const [data,setData]=useState<Data|null>(initial),[message,setMessage]=useState('');
@@ -16,5 +17,5 @@ export function SitePageView({initial,path,query='',listingPath='/'}:{initial:Da
  },[path,query]);
  if(!data)return <section className="state" aria-live="polite"><h1>Even niet beschikbaar</h1><p>{message||'De actuele inhoud wordt gecontroleerd.'}</p><a href={listingPath}>Naar het overzicht</a></section>;
  if('items'in data)return <section className="protected-content"><h1>Informatie</h1>{data.items.map(p=><p key={p.public_id}><a href={'/'+p.slug+'?locale='+p.locale}>{p.title}</a></p>)}</section>;
- return <article className="article protected-content"><h1>{data.title}</h1><p>{data.summary}</p>{data.hero&&<figure><img src={'/page-media/'+data.hero.public_media_id} alt={data.hero.alt} width={640} height={360}/>{data.hero.credit&&<figcaption>{data.hero.credit}</figcaption>}</figure>}<div style={{whiteSpace:'pre-wrap'}}>{data.body.value}</div>{data.links.map(l=><p key={l.href}><a href={l.href}>{l.label}</a></p>)}</article>;
+ return <article className="article protected-content"><h1>{data.title}</h1><p>{data.summary}</p>{data.hero&&<figure><img src={'/page-media/'+data.hero.public_media_id} alt={data.hero.alt} width={640} height={360}/>{data.hero.credit&&<figcaption>{data.hero.credit}</figcaption>}</figure>}<div style={{whiteSpace:'pre-wrap'}}>{data.body.value}</div>{(pageActions[data.slug]??[]).length>0&&<p className="page-actions">{(pageActions[data.slug]??[]).map(([label,href])=><a key={href} className="button" href={href} rel="noopener noreferrer">{label}</a>)}</p>}{data.links.map(l=><p key={l.href}><a href={l.href}>{l.label}</a></p>)}</article>;
 }
