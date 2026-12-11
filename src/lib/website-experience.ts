@@ -21,9 +21,9 @@ export function buildWebsiteNavigation(pages:z.infer<typeof pagePublicationSchem
   if(features.vacancies)available.add('/vrijwilligers');
   if(features.intake)available.add('/samenwerken/aanvragen');
   if(features.contact)available.add('/contact');
-  // These overviews are functional collections of currently available children.
-  for(const href of ['/community','/media-en-impact','/over-besc'])if(websiteGroups.find(g=>g.href===href)?.children.some(([,child])=>child!==href&&available.has(child)))available.add(href);
-  const groups=websiteGroups.filter(g=>available.has(g.href)).map(g=>({label:g.label,href:g.href,children:g.children.filter(([,href])=>available.has(href)).map(([label,href])=>({label,href}))}));
+  // A group is shown when at least one of its destinations works; its own link falls back to the first working child.
+  if(websiteGroups.find(g=>g.href==='/over-besc')?.children.some(([,child])=>child!=='/over-besc'&&available.has(child)))available.add('/over-besc');
+  const groups=websiteGroups.map(g=>({label:g.label,children:g.children.filter(([,href])=>available.has(href)).map(([label,href])=>({label,href})),href:available.has(g.href)?g.href:''})).filter(g=>g.children.length>0).map(g=>({label:g.label,href:g.href||g.children[0].href,children:g.children}));
   const footer=[...new Map([...groups.flatMap(g=>g.children),...['/privacy','/cookies','/voorwaarden','/toegankelijkheid'].filter(href=>available.has(href)).map(href=>({label:({'/privacy':'Privacy','/cookies':'Cookies','/voorwaarden':'Gebruiksvoorwaarden','/toegankelijkheid':'Toegankelijkheid'}as Record<string,string>)[href],href}))].map(l=>[l.href,l])).values()];
   return {groups,footer,account:features.staging,search:true,incomplete,unavailable};
 }
