@@ -117,3 +117,4 @@ h3{font-size:1.375rem}
 .site-footer a{color:#fffeea}
 .footer-links,.footer-channels{display:flex;flex-wrap:wrap;gap:6px 18px;list-style:none;margin:.5rem 0 0;padding:0}
 .footer-channels{max-width:560px;margin:0}
+.page-actions{display:flex;flex-wrap:wrap;gap:12px;margin:2rem 0}

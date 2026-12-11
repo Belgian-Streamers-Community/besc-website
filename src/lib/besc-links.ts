@@ -13,3 +13,16 @@ export const channels:ReadonlyArray<readonly [string,string]>=[
   ['X','https://x.com/be_streamers'],
   ['LinkedIn','https://www.linkedin.com/company/105236491/'],
 ];
+
+// Vaste externe knoppen per CMS-pagina. Het CMS staat bewust alleen interne links toe;
+// externe bestemmingen worden hier in de code vastgelegd en dus mee nagekeken bij elke wijziging.
+export const kofi='https://ko-fi.com/belgianstreamers';
+export const trooper='https://www.trooper.be/nl/trooperverenigingen/bestreamers';
+export const pageActions:Readonly<Record<string,ReadonlyArray<readonly [string,string]>>>={
+  'over-besc':[['Join onze Discord',discordInvite]],
+  'aansluiten':[['Join onze Discord',discordInvite]],
+  'streamteam':[['Join onze Discord',discordInvite]],
+  'coaching':[['Join onze Discord',discordInvite]],
+  'contact':[['Join onze Discord',discordInvite]],
+  'steun-besc':[['Doneren via Ko-fi',kofi],['Steun ons via Trooper',trooper]],
+};
