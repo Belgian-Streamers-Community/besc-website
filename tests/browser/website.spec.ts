@@ -42,7 +42,7 @@ test('zonder JavaScript of bij ontbrekende scripts blijft beschermde inhoud verb
 test('artikel toont tussenkopjes, scrollbare tabellen en beelden op de plaats van [[beeld:N]] zonder overflow of a11y-fouten',async({page,context})=>{
  const news=fixtures.find((x:{type:string})=>x.type==='news') as Record<string,unknown>;
  const media=(n:number)=>({public_media_id:`00000000-0000-4000-8000-00000000090${n}`,alt:`TESTFIXTURE beeld ${n}`,credit:n===2?'TESTFIXTURE credit':''});
- const article={...news,public_id:'00000000-0000-4000-8000-000000000909',slug:'testfixture-tabel',title:'TESTFIXTURE — NIET PUBLICEREN — tabel',media:[media(1),media(2)],body:{format:'sanitized_html',value:'<p>Inleiding.</p><h2>Vergelijking</h2><table><thead><tr><th>Model</th><th>Type</th><th>Prijs</th><th>Aansluiting</th><th>Software</th></tr></thead><tbody><tr><td>TESTFIXTURE microfoon met een lange naam</td><td>Dynamisch</td><td>€99</td><td>USB-C en XLR</td><td>Mixer en equalizer</td></tr></tbody></table><p>[[beeld:2]]</p><h3>Conclusie</h3><p>Slot.</p>'}};
+ const article={...news,public_id:'00000000-0000-4000-8000-000000000909',slug:'testfixture-tabel',title:'TESTFIXTURE — NIET PUBLICEREN — tabel',media:[media(1),media(2)],body:{format:'sanitized_html',value:'<p>Inleiding met <a href="https://example.invalid/bron">een bron</a>.</p><h2>Vergelijking</h2><table><thead><tr><th>Model</th><th>Type</th><th>Prijs</th><th>Aansluiting</th><th>Software</th></tr></thead><tbody><tr><td>TESTFIXTURE microfoon met een lange naam</td><td>Dynamisch</td><td>€99</td><td>USB-C en XLR</td><td>Mixer en equalizer</td></tr></tbody></table><p>[[beeld:2]]</p><h3>Conclusie</h3><p>Slot.</p>'}};
  state({items:[...fixtures,article]});
  await context.addCookies([{name:'besc-website-auth',value:session(),domain:'127.0.0.1',path:'/',httpOnly:true,sameSite:'Lax'}]);
  for(const width of [320,1440]){
@@ -51,6 +51,7 @@ test('artikel toont tussenkopjes, scrollbare tabellen en beelden op de plaats va
   await expect(page.getByRole('region',{name:'Tabel'})).toBeVisible();await expect(page.locator('.prose thead th').nth(2)).toHaveText('Prijs');
   await expect(page.locator('.prose figure img')).toHaveAttribute('alt','TESTFIXTURE beeld 2');await expect(page.locator('.prose figcaption')).toHaveText('TESTFIXTURE credit');
   await expect(page.locator('article > figure img')).toHaveAttribute('alt','TESTFIXTURE beeld 1');expect(await page.locator('article').innerText()).not.toContain('[[beeld:');
+  await expect(page.getByRole('link',{name:'een bron'})).toHaveAttribute('rel','noopener noreferrer');await expect(page.getByRole('link',{name:'een bron'})).toHaveAttribute('target','_blank');
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy();
   for(const theme of ['light','dark']){await page.evaluate(t=>{document.documentElement.dataset.theme=t;},theme);const violations=(await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21aa','wcag22aa']).analyze()).violations;expect(violations).toEqual([]);}
   await page.screenshot({path:`test-results/artikel-tabel-${width}.png`,fullPage:true});

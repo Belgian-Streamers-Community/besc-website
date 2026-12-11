@@ -17,3 +17,9 @@ test('contract laat kale tabellen en tussenkopjes toe, maar geen attributen of a
  assert.equal(safePublicationHtml(ok),ok);assert.equal(f2BodySchema.safeParse({format:'sanitized_html',value:ok}).success,true);
  for(const bad of ['<table style="x"><tbody><tr><td>a</td></tr></tbody></table>','<p><img src="https://example.invalid/a.png"></p>','<h1>x</h1>','<td onclick="x">a</td>'])assert.equal(f2BodySchema.safeParse({format:'sanitized_html',value:bad}).success,false,bad);
 });
+test('links: enkel https, openen veilig in een nieuw tabblad',()=>{
+ const ok='<p>Zie <a href="https://gamegear.be/x?a=1&amp;b=2">de winkel</a>.</p>';
+ assert.equal(safePublicationHtml(ok),ok);assert.equal(f2BodySchema.safeParse({format:'sanitized_html',value:ok}).success,true);
+ assert.deepEqual(articleParts(ok,[]).parts,[{kind:'html',html:'<p>Zie <a href="https://gamegear.be/x?a=1&amp;b=2" target="_blank" rel="noopener noreferrer">de winkel</a>.</p>'}]);
+ for(const bad of ['<a href="http://x.example">x</a>','<a href="javascript:alert(1)">x</a>','<a href="https://x.example" target="_blank">x</a>','<a>x</a>','<a href="/intern">x</a>'])assert.equal(f2BodySchema.safeParse({format:'sanitized_html',value:bad}).success,false,bad);
+});

@@ -6,10 +6,11 @@ const marker=/<p>\s*\[\[beeld:(\d{1,2})\]\]\s*<\/p>/gi;
  * Splitst een (al gevalideerde) artikeltekst op de markeringen [[beeld:N]].
  * N verwijst naar het N-de goedgekeurde beeld van de publicatie (1 = eerste).
  * Beelden die niet in de tekst staan, blijven bovenaan het artikel staan.
+ * Links (enkel https) openen in een nieuw tabblad zonder toegang tot deze pagina.
  * Tabellen krijgen een scrollbare, toetsenbordbereikbare omhulling voor smalle schermen.
  */
 export function articleParts(html:string,media:Media[]):{lead:Media[];parts:ArticlePart[]}{
- const wrap=(value:string)=>value.replace(/\[\[beeld:\d{1,2}\]\]/gi,'').replaceAll('<table>','<div class="table-scroll" role="region" aria-label="Tabel" tabindex="0"><table>').replaceAll('</table>','</table></div>');
+ const wrap=(value:string)=>value.replace(/\[\[beeld:\d{1,2}\]\]/gi,'').replaceAll('<table>','<div class="table-scroll" role="region" aria-label="Tabel" tabindex="0"><table>').replaceAll('</table>','</table></div>').replace(/<a href="(https:\/\/[^"]+)">/g,'<a href="$1" target="_blank" rel="noopener noreferrer">');
  const parts:ArticlePart[]=[],used=new Set<number>();let last=0;
  for(const match of html.matchAll(marker)){
   const number=Number(match[1]),item=media[number-1];
