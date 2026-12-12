@@ -23,3 +23,6 @@ export function eventWhen(start:string,end:string){
   if(sameDay)return `${longDate(start)}, ${time(start)} – ${time(end)}`;
   return `${dateTime(start)} – ${dateTime(end)}`;
 }
+
+/** Voorbije events: nieuwste eerst. Komende events: eerstvolgende eerst. */
+export function eventOrder(period?:string){return (a:object,b:object)=>{const x=Date.parse('starts_at'in a?String(a.starts_at):''),y=Date.parse('starts_at'in b?String(b.starts_at):'');if(Number.isNaN(x)||Number.isNaN(y))return 0;return period==='archive'?y-x:x-y;};}
