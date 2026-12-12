@@ -17,6 +17,8 @@ export const channels:ReadonlyArray<readonly [string,string]>=[
 // Vaste externe knoppen per CMS-pagina. Het CMS staat bewust alleen interne links toe;
 // externe bestemmingen worden hier in de code vastgelegd en dus mee nagekeken bij elke wijziging.
 export const kofi='https://ko-fi.com/belgianstreamers';
+export const merchShop='https://shop.belgianstreamerscommunity.be/en-eur';
+export const merchJersey='https://www.manatee.gg/products/besc-jersey';
 export const trooper='https://www.trooper.be/nl/trooperverenigingen/bestreamers';
 export const pageActions:Readonly<Record<string,ReadonlyArray<readonly [string,string]>>>={
   'over-besc':[['Join onze Discord',discordInvite]],
@@ -25,4 +27,5 @@ export const pageActions:Readonly<Record<string,ReadonlyArray<readonly [string,s
   'coaching':[['Join onze Discord',discordInvite]],
   'contact':[['Join onze Discord',discordInvite]],
   'steun-besc':[['Doneren via Ko-fi',kofi],['Steun ons via Trooper',trooper]],
+  'merch':[['Naar de BESC-shop',merchShop],['BESC-jersey bij Manatee.gg',merchJersey]],
 };
