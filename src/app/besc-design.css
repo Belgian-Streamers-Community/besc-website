@@ -129,3 +129,6 @@ h3{font-size:1.375rem}
 .prose th,.prose td{padding:.65rem 1rem;text-align:left;vertical-align:top;border-bottom:1px solid var(--line);overflow-wrap:normal}
 .prose thead th{background:var(--raised,var(--surface));font-weight:700;border-bottom:2px solid var(--red)}
 .prose tbody tr:last-child td{border-bottom:0}
+.partner-logos{margin-top:32px}.partner-logos h2{margin-bottom:12px}
+.logo-name{font-weight:700;color:var(--ink);text-align:center}
+.logo-caption{margin:6px 4px 0;color:var(--mute);font-size:.9rem}

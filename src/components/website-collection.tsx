@@ -2,7 +2,7 @@
 import {navigationSchema,type WebsiteNavigation} from '@/lib/website-experience';
 import {useWebsiteResource} from './website-resource';
 export function WebsiteCollection({initial,path,heading=true}:{initial:WebsiteNavigation;path:string;heading?:boolean}){
-  const data=useWebsiteResource(initial,'/api/website/navigation',navigationSchema);
+  const data=useWebsiteResource(initial,'/api/website/navigation',navigationSchema,true,true);
   const group=data?.groups.find(g=>g.href===path);
   if(!data)return <p role="status">Dit overzicht kon niet opnieuw worden gecontroleerd.</p>;
   const children=group?.children.filter(c=>c.href!==path)??[];

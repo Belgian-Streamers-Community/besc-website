@@ -12,7 +12,7 @@ export const pageSources:Record<string,string> = {
   '/community':'community','/community/aansluiten':'aansluiten','/community/streamteam':'streamteam','/community/acties':'acties',
   '/creators/coaching':'coaching','/merch':'merch','/esports/activiteiten':'gamingactiviteiten','/esports/meedoen':'esports-meedoen','/samenwerkingen/samenwerken':'samenwerken',
   '/media-en-impact':'media-en-impact','/fotoalbums':'fotoalbums','/videos':'videos','/impact':'impact','/downloads':'downloads','/mediakit':'mediakit',
-  '/contact':'contact','/privacy':'privacy','/cookies':'cookies','/voorwaarden':'voorwaarden','/toegankelijkheid':'toegankelijkheid','/events/voorstellen':'event-voorstellen',
+  '/contact':'contact','/samenwerkingen':'partners-en-sponsors','/esports':'esports-en-communities','/vrijwilligers':'vrijwilligers-en-vacatures','/privacy':'privacy','/cookies':'cookies','/voorwaarden':'voorwaarden','/toegankelijkheid':'toegankelijkheid','/events/voorstellen':'event-voorstellen',
 };
 const collections:Record<string,string>={'fotoalbums':'fotoalbum','videos':'video','downloads':'download','impact':'jaaroverzicht','community/acties':'actie'};
 export function websitePageSource(path:string):string|null {

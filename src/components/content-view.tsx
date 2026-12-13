@@ -12,16 +12,17 @@ export function ContentView({initial,path,title,view,period}:{initial:Data;path:
  useEffect(()=>{let alive=true,controller:AbortController|null=null,inFlight=false;
   const hide=()=>{document.documentElement.dataset.protected='true';setData(null);setStatus('De inhoud wordt opnieuw gecontroleerd.');};
   const check=async()=>{if(inFlight)return;inFlight=true;controller=new AbortController();const timeout=setTimeout(()=>controller?.abort(),5000);
-   try{const r=await fetch('/api/content/'+path,{cache:'no-store',credentials:'same-origin',redirect:'error',signal:controller.signal});if(!r.ok)throw Error('unavailable');const next=await r.json();if(alive&&document.visibilityState==='visible'){delete document.documentElement.dataset.protected;setData(next);setStatus('');}}
-   catch{if(alive){setData(null);setStatus('Deze inhoud is niet meer beschikbaar of kon niet opnieuw worden gecontroleerd. Vernieuw de pagina om opnieuw te proberen.');}}
+   try{const r=await fetch('/api/content/'+path,{cache:'no-store',credentials:'same-origin',redirect:'error',signal:controller.signal});if(!r.ok){if(![401,403,404,410].includes(r.status))return;throw Error('revoked');}const next=await r.json();if(alive&&document.visibilityState==='visible'){delete document.documentElement.dataset.protected;setData(next);setStatus('');}}
+   catch(e){if(alive&&!(e instanceof DOMException)&&!(e instanceof TypeError)){hide();setStatus('Deze inhoud is niet meer beschikbaar. Vernieuw de pagina om opnieuw te proberen.');}}
    finally{clearTimeout(timeout);inFlight=false;}
   };
-  const visibility=()=>{if(document.visibilityState==='hidden'){controller?.abort();hide();}else{hide();void check();}};
-  const resume=()=>{hide();void check();};
-  const offline=()=>{controller?.abort();hide();};
+  // Blok 3: rustig herladen. Nieuws en events blijven staan bij focus, tabwissel of een tijdelijke storing.
+  const visibility=()=>{if(document.visibilityState==='hidden')controller?.abort();else void check();};
+  const resume=()=>{void check();};
+  const offline=()=>{controller?.abort();};
   const timer=setInterval(()=>{if(document.visibilityState==='visible')void check();},20000);
-  document.addEventListener('visibilitychange',visibility);window.addEventListener('pageshow',resume);window.addEventListener('pagehide',hide);window.addEventListener('focus',resume);window.addEventListener('offline',offline);if(document.visibilityState==='hidden')hide();else void check();
-  return()=>{alive=false;controller?.abort();clearInterval(timer);document.removeEventListener('visibilitychange',visibility);window.removeEventListener('pageshow',resume);window.removeEventListener('pagehide',hide);window.removeEventListener('focus',resume);window.removeEventListener('offline',offline);};
+  document.addEventListener('visibilitychange',visibility);window.addEventListener('pageshow',resume);window.addEventListener('focus',resume);window.addEventListener('offline',offline);if(document.visibilityState!=='hidden')void check();
+  return()=>{alive=false;controller?.abort();clearInterval(timer);document.removeEventListener('visibilitychange',visibility);window.removeEventListener('pageshow',resume);window.removeEventListener('focus',resume);window.removeEventListener('offline',offline);};
  },[path]);
  let data=source;
  if(!data)return <section className="state" aria-live="polite"><h1>Even niet beschikbaar</h1><p>{status}</p><a href="/">Terug naar home</a></section>;
