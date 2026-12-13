@@ -13,13 +13,13 @@
     "test:experience": "playwright test --config playwright.experience.config.ts"
   },
   "dependencies": {
-    "next": "16.4.2",
+    "next": "16.5.1",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "@supabase/ssr": "0.12.0",
-    "@supabase/supabase-js": "2.110.2",
+    "@supabase/ssr": "0.12.7",
+    "@supabase/supabase-js": "2.120.0",
     "sanitize-html": "2.18.1",
-    "zod": "4.4.3"
+    "zod": "4.6.7"
   },
   "devDependencies": {
     "typescript": "5.9.3",
