@@ -132,3 +132,6 @@ h3{font-size:1.375rem}
 .partner-logos{margin-top:32px}.partner-logos h2{margin-bottom:12px}
 .logo-name{font-weight:700;color:var(--ink);text-align:center}
 .logo-caption{margin:6px 4px 0;color:var(--mute);font-size:.9rem}
+.logo-tile .logo-on-dark{display:none}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .logo-tile .logo-on-light{display:none}:root:not([data-theme=light]) .logo-tile .logo-on-dark{display:block}}
+:root[data-theme=dark] .logo-tile .logo-on-light{display:none}:root[data-theme=dark] .logo-tile .logo-on-dark{display:block}
