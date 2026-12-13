@@ -1,5 +1,4 @@
-import {notFound} from 'next/navigation';
-import {experienceEnabled,websiteFeatures} from '@/lib/website-experience';
-import VolunteerPage from '@/app/vrijwilligers/page';
+import {permanentRedirect} from 'next/navigation';
 export const dynamic='force-dynamic';
-export default async function Page(props:{searchParams:Promise<Record<string,string|undefined>>}){if(!experienceEnabled()||!websiteFeatures(process.env).vacancies)notFound();return <VolunteerPage {...props}/>;}
+/** De vacatures staan sinds blok 3 op /vrijwilligers zelf. */
+export default function Page(){permanentRedirect('/vrijwilligers');}

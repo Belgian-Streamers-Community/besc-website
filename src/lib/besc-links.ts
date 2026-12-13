@@ -26,6 +26,8 @@ export const pageActions:Readonly<Record<string,ReadonlyArray<readonly [string,s
   'streamteam':[['Join onze Discord',discordInvite]],
   'coaching':[['Join onze Discord',discordInvite]],
   'contact':[['Join onze Discord',discordInvite]],
+  'vrijwilligers-en-vacatures':[['Open een ticket op Discord',discordInvite]],
+  'esports-en-communities':[['Join onze Discord',discordInvite]],
   'steun-besc':[['Doneren via Ko-fi',kofi],['Steun ons via Trooper',trooper]],
   'merch':[['Naar de BESC-shop',merchShop],['BESC-jersey bij Manatee.gg',merchJersey]],
 };

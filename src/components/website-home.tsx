@@ -2,6 +2,7 @@
 import {homeSchema,newsLabel,type WebsiteHome,type WebsiteCard} from '@/lib/website-experience';
 import {discordInvite} from '@/lib/besc-links';
 import {useWebsiteResource} from './website-resource';
+import {bescPartners,safePartnerLink} from '@/lib/besc-partners';
 const zone={timeZone:'Europe/Brussels'} as const;
 const day=(value:string)=>new Intl.DateTimeFormat('nl-BE',{day:'numeric',...zone}).format(new Date(value));
 const month=(value:string)=>new Intl.DateTimeFormat('nl-BE',{month:'short',...zone}).format(new Date(value)).replace('.','');
@@ -13,7 +14,7 @@ function EventRow({item}:{item:WebsiteCard}){const href='/events/'+item.slug,sta
 function BlogCard({item}:{item:WebsiteCard}){const href='/nieuws/'+item.slug;
   return <article className="blog-card">{item.image?<img src={'/media/'+item.image.public_media_id} alt={item.image.alt} width="640" height="380" loading="lazy"/>:<div className="image-placeholder" aria-hidden="true">BESC</div>}<p className="blog-topic">{newsLabel} · {longDate(item.published_at)}</p><h3><a href={href}>{item.title}</a></h3></article>;}
 export function WebsiteHomeView({initial}:{initial:WebsiteHome}){
-  const data=useWebsiteResource(initial,'/api/website/home',homeSchema);
+  const data=useWebsiteResource(initial,'/api/website/home',homeSchema,true,true);
   if(!data)return <section className="state" role="status"><h1>Even niet beschikbaar</h1><p>De actuele inhoud wordt gecontroleerd. Vernieuw de pagina om opnieuw te proberen.</p><a href="/">Opnieuw laden</a></section>;
   const links=data.navigation.groups.flatMap(g=>g.children),has=(href:string)=>links.some(l=>l.href===href);
   const teamHref=has('/community/streamteam')?'/community/streamteam':'/creators';const staging=data.navigation.account;
@@ -36,7 +37,7 @@ export function WebsiteHomeView({initial}:{initial:WebsiteHome}){
     <section id="wat-kan-je-doen" aria-labelledby="home-do"><div className="section-heading"><h2 id="home-do">Wat kan je bij BESC doen?</h2></div><div className="do-grid">{tiles.map(t=><div className={`do-tile tile-${t.tone}`} key={t.title}><span className={`icon-block ${t.icon}`} aria-hidden="true"/><h3>{t.title}</h3><p>{t.text}</p>{t.href&&<a href={t.href}>{t.link} <span aria-hidden="true">→</span></a>}</div>)}</div></section>
     <section aria-labelledby="home-events"><div className="section-heading"><h2 id="home-events">Binnenkort</h2><a href="/events">Alle events <span aria-hidden="true">→</span></a></div>{data.eventsState==='unavailable'?<p className="notice" role="status">De events zijn tijdelijk niet beschikbaar.</p>:data.events.length?<ul className="event-rows">{data.events.map(item=><EventRow key={item.public_id} item={item}/>)}</ul>:<p>In het geladen overzicht staan geen komende events. <a href="/events">Bekijk het eventoverzicht</a>.</p>}</section>
     {data.newsState==='unavailable'?<p className="notice" role="status">{newsLabel} is tijdelijk niet beschikbaar.</p>:data.news.length>0&&<section aria-labelledby="home-news"><div className="section-heading"><h2 id="home-news">Van de blog</h2><a href="/nieuws">Alle posts <span aria-hidden="true">→</span></a></div><div className="blog-grid">{data.news.slice(0,3).map(item=><BlogCard key={item.public_id} item={item}/>)}</div></section>}
-    {data.partnersState==='unavailable'&&<p className="notice" role="status">De samenwerkingen zijn tijdelijk niet beschikbaar.</p>}
+    {data.partners.length===0&&<section aria-labelledby="home-support"><h2 id="home-support" className="support-title">Met steun van</h2><ul className="logo-grid">{bescPartners.slice(0,4).map(p=>{const href=safePartnerLink(p.href);return <li key={p.name}>{href?<a className="logo-tile" href={href} rel="noopener noreferrer">{p.logo?<img src={p.logo} alt={p.name} width="180" height="56" loading="lazy"/>:<span className="logo-name">{p.name}</span>}</a>:<span className="logo-tile"><span className="logo-name">{p.name}</span></span>}</li>;})}</ul><p><a href="/samenwerkingen">Alle partners en communities</a></p></section>}
     {data.partners.length>0&&<section aria-labelledby="home-support"><h2 id="home-support" className="support-title">Met steun van</h2><ul className="logo-grid">{data.partners.slice(0,4).map(p=><li key={p.public_id}><a className="logo-tile" href={'/samenwerkingen/'+p.slug}>{p.logo?<img src={'/partner-media/'+p.logo.public_media_id} alt={p.name} width="180" height="56" loading="lazy"/>:p.name}</a></li>)}</ul></section>}
   </div>;
 }
