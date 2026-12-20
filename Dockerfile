@@ -1,4 +1,4 @@
-FROM node:24-alpine AS base
+FROM node:24.24.0-alpine AS base
 WORKDIR /app
 RUN corepack enable && corepack prepare pnpm@10.12.1 --activate
 FROM base AS dependencies
@@ -9,7 +9,7 @@ COPY --from=dependencies /app/node_modules ./node_modules
 COPY . .
 ENV NEXT_TELEMETRY_DISABLED=1
 RUN pnpm build
-FROM node:24-alpine AS runner
+FROM node:24.24.0-alpine AS runner
 WORKDIR /app
 ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 HOSTNAME=0.0.0.0 PORT=3000
 RUN addgroup -S -g 1001 nodejs && adduser -S -u 1001 -G nodejs nextjs
