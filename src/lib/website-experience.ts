@@ -7,10 +7,12 @@ export const experienceEnabled=(env:Record<string,string|undefined>=process.env)
 const link=z.object({label:z.string().max(240),href:z.string().max(600).regex(/^\/(?!\/)/)}).strict();
 export const navigationSchema=z.object({groups:z.array(z.object({label:z.string().max(100),href:z.string().max(200),children:z.array(link).max(15)}).strict()).max(7),footer:z.array(link).max(60),account:z.boolean(),search:z.boolean(),incomplete:z.boolean(),unavailable:z.boolean()}).strict();
 export type WebsiteNavigation=z.infer<typeof navigationSchema>;
-export type WebsiteFeatures={pages:boolean;creators:boolean;partners:boolean;vacancies:boolean;intake:boolean;contact:boolean;delegation:boolean;staging:boolean};
+export type WebsiteFeatures={pages:boolean;creators:boolean;partners:boolean;vacancies:boolean;intake:boolean;contact:boolean;delegation:boolean;staging:boolean;accounts?:boolean};
 export function websiteFeatures(env:Record<string,string|undefined>):WebsiteFeatures {
   const staging=env.BESC_WEBSITE_STAGING_ENABLED==='true'&&env.BESC_PUBLIC_WEBSITE_ENABLED!=='true';
-  return {pages:env.BESC_SITE_PAGES_ENABLED==='true',creators:staging&&env.BESC_CREATOR_PLATFORM_ENABLED==='true',partners:staging&&env.BESC_PARTNER_PLATFORM_ENABLED==='true',vacancies:staging&&env.BESC_VACANCY_PLATFORM_ENABLED==='true',intake:staging&&env.BESC_PLATFORM_INTAKE_ENABLED==='true',contact:staging&&env.BESC_GENERAL_CONTACT_ENABLED==='true',delegation:staging&&env.BESC_PARTNER_DELEGATION_ENABLED==='true',staging};
+  // Publieke website met inloggen (spoor 3): Mijn BESC en het contactformulier na login.
+  const accounts=env.BESC_PUBLIC_WEBSITE_ENABLED==='true'&&env.BESC_PUBLIC_ACCOUNTS_ENABLED==='true';
+  return {pages:env.BESC_SITE_PAGES_ENABLED==='true',creators:staging&&env.BESC_CREATOR_PLATFORM_ENABLED==='true',partners:staging&&env.BESC_PARTNER_PLATFORM_ENABLED==='true',vacancies:staging&&env.BESC_VACANCY_PLATFORM_ENABLED==='true',intake:staging&&env.BESC_PLATFORM_INTAKE_ENABLED==='true',contact:(staging||accounts)&&env.BESC_GENERAL_CONTACT_ENABLED==='true',delegation:staging&&env.BESC_PARTNER_DELEGATION_ENABLED==='true',staging,accounts};
 }
 export function buildWebsiteNavigation(pages:z.infer<typeof pagePublicationSchema>[],features:WebsiteFeatures,incomplete=false,unavailable=false):WebsiteNavigation {
   const available=new Set(pages.filter(p=>p.locale==='nl-BE'&&p.navigation).map(p=>websitePagePath(p.slug)).filter(Boolean));
@@ -25,7 +27,7 @@ export function buildWebsiteNavigation(pages:z.infer<typeof pagePublicationSchem
   if(websiteGroups.find(g=>g.href==='/over-besc')?.children.some(([,child])=>child!=='/over-besc'&&available.has(child)))available.add('/over-besc');
   const groups=websiteGroups.map(g=>({label:g.label,children:g.children.filter(([,href])=>available.has(href)).map(([label,href])=>({label,href})),href:available.has(g.href)?g.href:''})).filter(g=>g.children.length>0).map(g=>({label:g.label,href:g.href||g.children[0].href,children:g.children}));
   const footer=[...new Map([...groups.flatMap(g=>g.children),...['/privacy','/cookies','/voorwaarden','/toegankelijkheid'].filter(href=>available.has(href)).map(href=>({label:({'/privacy':'Privacy','/cookies':'Cookies','/voorwaarden':'Gebruiksvoorwaarden','/toegankelijkheid':'Toegankelijkheid'}as Record<string,string>)[href],href}))].map(l=>[l.href,l])).values()];
-  return {groups,footer,account:features.staging,search:true,incomplete,unavailable};
+  return {groups,footer,account:features.staging||Boolean(features.accounts),search:true,incomplete,unavailable};
 }
 const publicationState=z.enum(['ready','disabled','unavailable']);
 export const homeCardSchema=z.object({type:z.enum(['news','event']),public_id:z.string().uuid(),slug:z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/).max(160),title:z.string().max(240),summary:z.string().max(2000),published_at:z.string().datetime({offset:true}),image:z.object({public_media_id:z.string().uuid(),alt:z.string().max(500),credit:z.string().max(500)}).strict().nullable(),starts_at:z.string().datetime({offset:true}).nullable(),ends_at:z.string().datetime({offset:true}).nullable(),location:z.string().max(1000).nullable()}).strict();
