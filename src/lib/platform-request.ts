@@ -1,4 +1,4 @@
-import {commandCenterOrigin,publicWebsiteEnabled,publicAccountsEnabled} from './deployment-config';
+import {commandCenterOrigin,publicWebsiteEnabled,publicAccountsEnabled,publicCreatorsEnabled} from './deployment-config';
 import {publicRequest,PublicReadFailure} from './public-request';
 import 'server-only';
 import {viewerToken} from './auth';
@@ -7,6 +7,12 @@ export async function platformRequest(path:string,body?:unknown,feature:'creator
  let open=false,accounts=false;try{open=publicWebsiteEnabled(process.env);accounts=open&&publicAccountsEnabled(process.env);}catch{throw new ContentFailure(503);}
  // Publieke website met accounts (spoor 3): eigen berichten via het contactformulier gaan met de sessie van de bezoeker.
  if(open&&!(accounts&&feature==='intake')){
+  // Publieke creatorlijst (spoor 3, stap 4): alleen lezen, alleen toegelaten profielen, geen filters.
+  if(feature==='creator'&&body===undefined&&publicCreatorsEnabled(process.env)){
+   const list=/^publications\/creators(?:\/([a-z0-9]+(?:-[a-z0-9]+)*))?(\?[^#]*)?$/.exec(path),avatar=/^publications\/media\/([a-f0-9-]{36})$/.exec(path);
+   if(!list&&!avatar)throw new ContentFailure(404);
+   try{return await publicRequest(avatar?'media/'+avatar[1]:'creators'+(list![1]?'/'+list![1]:''),avatar?'':list![2]??'');}catch(e){throw new ContentFailure(e instanceof PublicReadFailure?e.status:503);}
+  }
   if(body!==undefined||feature!=='page'||process.env.BESC_SITE_PAGES_ENABLED!=='true')throw new ContentFailure(404);
   const match=/^publications\/pages(?:\/([a-z0-9]+(?:-[a-z0-9]+)*))?(\?[^#]*)?$/.exec(path);
   const media=/^publications\/pages\/media\/([a-f0-9-]{36})$/.exec(path);

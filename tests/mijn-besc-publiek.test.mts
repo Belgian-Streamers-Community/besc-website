@@ -65,3 +65,22 @@ test('Discord-login: gewone link, alleen toegelaten doelen, nooit open zonder sc
  const callback=readFileSync(new URL('../src/app/auth/callback/route.ts',import.meta.url),'utf8');assert.match(callback,/accountsEnabled\(process\.env\)/);
  const contact=readFileSync(new URL('../src/app/contact/page.tsx',import.meta.url),'utf8');assert.match(contact,/Log in met Discord om ons via het formulier een bericht te sturen/);
 });
+
+test('publieke creatorlijst: alleen lezen via het publieke kanaal, geen filters, geen aanmelden',async()=>{
+ assert.equal(deployment.publicCreatorsEnabled(publicEnv),false);
+ const env={...publicEnv,BESC_PUBLIC_CREATORS_ENABLED:'true'};assert.equal(deployment.publicCreatorsEnabled(env),true);
+ const publicCalls:[string,string][]=[];let viewer=0;
+ const mod=(e:Record<string,string>)=>load('../src/lib/platform-request.ts',{'server-only':{},'./deployment-config':deployment,'./auth':{viewerToken:async()=>{viewer++;return 't';}},'./content':{ContentFailure},'./public-request':{PublicReadFailure:ContentFailure,publicRequest:async(path:string,query:string)=>{publicCalls.push([path,query]);if(query.includes('platform'))throw new ContentFailure(400);return {};}}},e,{fetch:async()=>{throw Error('geen sessiefetch');}});
+ await mod(env).platformRequest('publications/creators?cursor=abc',undefined,'creator');
+ await mod(env).platformRequest('publications/creators/test-creator',undefined,'creator');
+ await mod(env).platformRequest('publications/media/00000000-0000-4000-8000-000000000001',undefined,'creator');
+ assert.deepEqual(publicCalls,[['creators','?cursor=abc'],['creators/test-creator',''],['media/00000000-0000-4000-8000-000000000001','']]);
+ await assert.rejects(mod(env).platformRequest('publications/creators?platform=twitch',undefined,'creator'),(e:ContentFailure)=>e.status===400);
+ for(const path of ['me','workflow'])await assert.rejects(mod(env).platformRequest(path,undefined,'creator'),(e:ContentFailure)=>e.status===404);
+ await assert.rejects(mod(env).platformRequest('workflow',{x:1},'creator'));
+ await assert.rejects(mod(publicEnv).platformRequest('publications/creators',undefined,'creator'),(e:ContentFailure)=>e.status===404,'zonder schakelaar dicht');
+ assert.equal(viewer,0,'nooit een sessie nodig');
+ const nav=buildWebsiteNavigation([],websiteFeatures(env)),links=JSON.stringify(nav);
+ assert.match(links,/"\/creators"/);assert.doesNotMatch(links,/creators\/aanmelden/);
+ assert.equal(deployment.indexablePublicPath('/creators/test-creator',env),true);assert.equal(deployment.indexablePublicPath('/creators/aanmelden',env),false);assert.equal(deployment.indexablePublicPath('/creators',publicEnv),false);
+});
