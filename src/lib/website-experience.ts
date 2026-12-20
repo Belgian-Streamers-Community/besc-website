@@ -7,18 +7,19 @@ export const experienceEnabled=(env:Record<string,string|undefined>=process.env)
 const link=z.object({label:z.string().max(240),href:z.string().max(600).regex(/^\/(?!\/)/)}).strict();
 export const navigationSchema=z.object({groups:z.array(z.object({label:z.string().max(100),href:z.string().max(200),children:z.array(link).max(15)}).strict()).max(7),footer:z.array(link).max(60),account:z.boolean(),search:z.boolean(),incomplete:z.boolean(),unavailable:z.boolean()}).strict();
 export type WebsiteNavigation=z.infer<typeof navigationSchema>;
-export type WebsiteFeatures={pages:boolean;creators:boolean;partners:boolean;vacancies:boolean;intake:boolean;contact:boolean;delegation:boolean;staging:boolean;accounts?:boolean};
+export type WebsiteFeatures={pages:boolean;creators:boolean;partners:boolean;vacancies:boolean;intake:boolean;contact:boolean;delegation:boolean;staging:boolean;accounts?:boolean;publicCreators?:boolean};
 export function websiteFeatures(env:Record<string,string|undefined>):WebsiteFeatures {
   const staging=env.BESC_WEBSITE_STAGING_ENABLED==='true'&&env.BESC_PUBLIC_WEBSITE_ENABLED!=='true';
   // Publieke website met inloggen (spoor 3): Mijn BESC en het contactformulier na login.
   const accounts=env.BESC_PUBLIC_WEBSITE_ENABLED==='true'&&env.BESC_PUBLIC_ACCOUNTS_ENABLED==='true';
-  return {pages:env.BESC_SITE_PAGES_ENABLED==='true',creators:staging&&env.BESC_CREATOR_PLATFORM_ENABLED==='true',partners:staging&&env.BESC_PARTNER_PLATFORM_ENABLED==='true',vacancies:staging&&env.BESC_VACANCY_PLATFORM_ENABLED==='true',intake:staging&&env.BESC_PLATFORM_INTAKE_ENABLED==='true',contact:(staging||accounts)&&env.BESC_GENERAL_CONTACT_ENABLED==='true',delegation:staging&&env.BESC_PARTNER_DELEGATION_ENABLED==='true',staging,accounts};
+  return {pages:env.BESC_SITE_PAGES_ENABLED==='true',creators:staging&&env.BESC_CREATOR_PLATFORM_ENABLED==='true',partners:staging&&env.BESC_PARTNER_PLATFORM_ENABLED==='true',vacancies:staging&&env.BESC_VACANCY_PLATFORM_ENABLED==='true',intake:staging&&env.BESC_PLATFORM_INTAKE_ENABLED==='true',contact:(staging||accounts)&&env.BESC_GENERAL_CONTACT_ENABLED==='true',delegation:staging&&env.BESC_PARTNER_DELEGATION_ENABLED==='true',staging,accounts,publicCreators:env.BESC_PUBLIC_WEBSITE_ENABLED==='true'&&env.BESC_PUBLIC_CREATORS_ENABLED==='true'};
 }
 export function buildWebsiteNavigation(pages:z.infer<typeof pagePublicationSchema>[],features:WebsiteFeatures,incomplete=false,unavailable=false):WebsiteNavigation {
   const available=new Set(pages.filter(p=>p.locale==='nl-BE'&&p.navigation).map(p=>websitePagePath(p.slug)).filter(Boolean));
   for(const root of ['/fotoalbums','/videos','/impact','/downloads','/community/acties'])if([...available].some(path=>path?.startsWith(root+'/')))available.add(root);
   available.add('/nieuws');available.add('/events');available.add('/events?weergave=kalender');available.add('/events/archief');
   if(features.creators){available.add('/creators');available.add('/creators/aanmelden');}
+  if(features.publicCreators)available.add('/creators');
   if(features.partners){available.add('/samenwerkingen');available.add('/samenwerkingen?groep=partners');available.add('/esports');for(const role of ['partner','sponsor','esports'])available.add('/samenwerkingen?role='+role);}
   if(features.vacancies)available.add('/vrijwilligers');
   if(features.intake)available.add('/samenwerken/aanvragen');

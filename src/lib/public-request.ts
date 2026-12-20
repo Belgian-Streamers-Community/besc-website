@@ -6,7 +6,7 @@ export class PublicReadFailure extends Error {
 export async function publicRequest(path:string,query=''){
  const fail=(status:number):never=>{throw new PublicReadFailure(status);};
  try{if(!publicWebsiteEnabled(process.env))return fail(503);}catch{return fail(503);}
- if(path.length>170||!(/^(news|events|pages)(\/[a-z0-9]+(?:-[a-z0-9]+)*)?$/.test(path)||/^media\/[a-f0-9-]{36}$/.test(path)))return fail(400);
+ if(path.length>170||!(/^(news|events|pages|creators)(\/[a-z0-9]+(?:-[a-z0-9]+)*)?$/.test(path)||/^media\/[a-f0-9-]{36}$/.test(path)))return fail(400);
  if(query.length>2200||query&&!query.startsWith('?')||query.includes('#'))return fail(400);
  const params=new URLSearchParams(query),detail=path.includes('/'),media=path.startsWith('media/');
  for(const name of params.keys())if(!(detail?['locale']:['locale','limit','cursor']).includes(name)||params.getAll(name).length!==1)return fail(400);

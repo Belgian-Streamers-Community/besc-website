@@ -58,9 +58,11 @@ export function publicIndexingEnabled(env: Environment = process.env): boolean {
   return publicWebsiteEnabled(env) && env.BESC_PUBLIC_WEBSITE_INDEXING_ENABLED === 'true';
 }
 
-export function indexablePublicPath(path: string): boolean {
-  return path === '/' || ['/over-besc', '/contact', '/privacy', '/nieuws', '/events'].includes(path) ||
-    /^\/(nieuws|events)\/[a-z0-9]+(?:-[a-z0-9]+)*$/.test(path);
+export function indexablePublicPath(path: string, env: Environment = process.env): boolean {
+  if (path === '/' || ['/over-besc', '/contact', '/privacy', '/nieuws', '/events'].includes(path) ||
+    /^\/(nieuws|events)\/[a-z0-9]+(?:-[a-z0-9]+)*$/.test(path)) return true;
+  // Creatorprofielen alleen indexeren als de publieke creatorlijst aan staat (spoor 3, stap 4).
+  return publicCreatorsEnabled(env) && (path === '/creators' || /^\/creators\/[a-z0-9]+(?:-[a-z0-9]+)*$/.test(path)) && path !== '/creators/aanmelden';
 }
 
 /**
@@ -88,4 +90,9 @@ export function accountFeaturesEnabled(env: Environment = process.env): boolean 
 /** Discord-knop op de inlogpagina: altijd in de publieke modus, in de proef alleen samen met Mijn BESC. */
 export function discordLoginEnabled(env: Environment = process.env): boolean {
   return publicAccountsEnabled(env) || accountFeaturesEnabled(env);
+}
+
+/** Spoor 3, stap 4: publieke creatorlijst (alleen toegelaten profielen via het publieke kanaal). */
+export function publicCreatorsEnabled(env: Environment = process.env): boolean {
+  return env.BESC_PUBLIC_CREATORS_ENABLED === 'true' && publicWebsiteEnabled(env);
 }
