@@ -57,3 +57,23 @@ test('artikel toont tussenkopjes, scrollbare tabellen en beelden op de plaats va
   await page.screenshot({path:`test-results/artikel-tabel-${width}.png`,fullPage:true});
  }
 });
+test('Mijn BESC: ticket indienen, antwoorden en Bucks bekijken (spoor 3)',async({page,context})=>{
+ await context.addCookies([{name:'besc-website-auth',value:session(),domain:'127.0.0.1',path:'/',httpOnly:true,sameSite:'Lax'}]);
+ const login=await page.goto('/login');expect(login?.status()).toBe(200);await expect(page.getByRole('link',{name:'Inloggen met Discord'})).toBeVisible();
+ // Formulieren controleren de herkomst (website-dev); in dit testproces zetten we die zoals achter de proxy.
+ await page.route('**/mijn-besc/tickets**',route=>route.request().method()==='POST'?route.continue({headers:{...route.request().headers(),origin:'https://website-dev.belgianstreamerscommunity.be','x-forwarded-host':'website-dev.belgianstreamerscommunity.be','x-forwarded-proto':'https'}}):route.continue());
+ for(const width of [390,1440]){await page.setViewportSize({width,height:1000});
+  await page.goto('/mijn-besc/bucks');await expect(page.getByRole('heading',{name:'Mijn BESC Bucks'})).toBeVisible();await expect(page.getByText('TESTFIXTURE chatactiviteit')).toBeVisible();
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);}
+ const axeBucks=(await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21aa','wcag22aa']).analyze()).violations;expect(axeBucks).toEqual([]);
+ await page.goto('/mijn-besc/tickets');await expect(page.getByRole('heading',{name:'Mijn tickets'})).toBeVisible();await expect(page.getByText('Je hebt geen lopende tickets.')).toBeVisible();
+ await page.getByRole('link',{name:'TESTFIXTURE Vraag'}).click();await expect(page.getByRole('heading',{name:'Stel je vraag'})).toBeVisible();
+ await page.getByLabel('Onderwerp *').fill('TESTFIXTURE hulp bij overlay');await page.getByLabel('Soort vraag *').selectOption('stream');await page.getByLabel('Extra uitleg (optioneel)').fill('Mijn overlay laadt niet.');
+ const axeForm=(await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21aa','wcag22aa']).analyze()).violations;expect(axeForm).toEqual([]);
+ await page.getByRole('button',{name:'Ticket indienen'}).click();
+ await expect(page.getByRole('heading',{name:'TESTFIXTURE hulp bij overlay'})).toBeVisible();await expect(page.getByText('Je ticket is ingediend.')).toBeVisible();await expect(page.getByText('Mijn overlay laadt niet.')).toBeVisible();
+ await page.getByLabel('Je antwoord').fill('Extra info: OBS 31.');await page.getByRole('button',{name:'Versturen'}).click();
+ await expect(page.getByText('Je bericht is verstuurd.')).toBeVisible();await expect(page.getByText('Extra info: OBS 31.')).toBeVisible();
+ await page.goto('/mijn-besc/tickets');await expect(page.getByRole('link',{name:'TESTFIXTURE hulp bij overlay'})).toBeVisible();
+ expect((await page.request.get('/mijn-besc/tickets')).headers()['x-robots-tag']).toContain('noindex');
+});

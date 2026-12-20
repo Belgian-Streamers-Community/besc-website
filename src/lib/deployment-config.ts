@@ -62,3 +62,30 @@ export function indexablePublicPath(path: string): boolean {
   return path === '/' || ['/over-besc', '/contact', '/privacy', '/nieuws', '/events'].includes(path) ||
     /^\/(nieuws|events)\/[a-z0-9]+(?:-[a-z0-9]+)*$/.test(path);
 }
+
+/**
+ * Spoor 3 (Linda 20/12/2026): op de publieke website mag iedereen met Discord inloggen.
+ * Alleen geldig bovenop de publieke modus, met ingestelde Auth-gegevens.
+ */
+export function publicAccountsEnabled(env: Environment = process.env): boolean {
+  if (env.BESC_PUBLIC_ACCOUNTS_ENABLED !== 'true') return false;
+  if (!publicWebsiteEnabled(env)) return false;
+  if (!env.BESC_AUTH_URL || !env.BESC_AUTH_PUBLISHABLE_KEY) throw Error('public_accounts_need_auth');
+  return true;
+}
+
+/** Inloggen is mogelijk: afgeschermde proef of publieke website met accounts. */
+export function accountsEnabled(env: Environment = process.env): boolean {
+  if (publicAccountsEnabled(env)) return true;
+  return env.BESC_WEBSITE_STAGING_ENABLED === 'true' && env.BESC_PUBLIC_WEBSITE_ENABLED !== 'true';
+}
+
+/** Mijn BESC: eigen tickets en Bucks (vereist ook BESC_WEBSITE_ACCOUNT_ENABLED in het CC). */
+export function accountFeaturesEnabled(env: Environment = process.env): boolean {
+  return env.BESC_WEBSITE_ACCOUNT_ENABLED === 'true' && accountsEnabled(env);
+}
+
+/** Discord-knop op de inlogpagina: altijd in de publieke modus, in de proef alleen samen met Mijn BESC. */
+export function discordLoginEnabled(env: Environment = process.env): boolean {
+  return publicAccountsEnabled(env) || accountFeaturesEnabled(env);
+}

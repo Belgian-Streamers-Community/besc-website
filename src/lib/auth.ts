@@ -15,3 +15,10 @@ export async function viewerToken(signal?:AbortSignal,returnTo?:string){
  const {data:session}=await db.auth.getSession();if(!session.session?.access_token)redirect(loginPath);return session.session.access_token;
 }
 export function websiteUrl(){return websiteOrigin(process.env);}
+/** Zoals viewerToken, maar zonder doorverwijzing: geeft null als er niemand is ingelogd. */
+export async function viewerSession(signal?:AbortSignal):Promise<{token:string;name:string|null}|null>{
+ try{const db=await authClient(signal);const {data,error}=await db.auth.getUser();if(error||!data.user||data.user.is_anonymous)return null;
+  const {data:session}=await db.auth.getSession();if(!session.session?.access_token)return null;
+  const meta=data.user.user_metadata as Record<string,unknown>|undefined;const name=[meta?.full_name,meta?.name].find(v=>typeof v==='string'&&v.trim())as string|undefined;
+  return {token:session.session.access_token,name:name?name.trim().slice(0,80):null};}catch{return null;}
+}
