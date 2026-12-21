@@ -1,11 +1,11 @@
-/* BESC-ontwerp (layout A "Avondstream", beslissing 11/12/2026): tokens voor licht (B-palet) en donker (A-palet).
+/* BESC-ontwerp (layout A "Avondstream", beslissing 11/12/2026): tokens voor licht (B-palet) en donker (A-palet); sinds 21/12/2026 tekst, randen en vlakken neutraal zoals het Command Center, crème achtergrond blijft.
    Bouw kleuren altijd via deze tokens. Oudere variabelen (--surface, --muted, --red, --hero) verwijzen naar de nieuwe tokens. */
-:root{color-scheme:light;--bg:#fffeea;--ink:#2b2621;--soft:#4a423a;--mute:#6e675a;--ph:#6e675a;--hi:#8f2416;--card:#fff;--line:#ece5cc;--raised:#f6efd9;--tileA:#fbecc4;--tileB:#ffe6cf;--tileC:#fde4df;--foot:#2b2621;--field:#8a8270;--focus:#8f2416;
+:root{color-scheme:light;--bg:#fffeea;--ink:#20211f;--soft:#3f443f;--mute:#686a65;--ph:#686a65;--hi:#8f2416;--card:#fff;--line:#e7e4de;--raised:#f4f2ed;--tileA:#fbecc4;--tileB:#ffe6cf;--tileC:#fde4df;--foot:#171918;--field:#868b86;--focus:#8f2416;
  --accent:#c8281a;--accent-hover:#a8321f;--on-accent:#fffeea;--yellow:#f2b632;--orange:#ff7900;--live:#fe0100;--font:'Space Grotesk','Helvetica Neue',Arial,sans-serif;
  --surface:var(--card);--muted:var(--mute);--red:var(--hi);--hero:var(--card);--shadow:none}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#24211c;--ink:#fffeea;--soft:#dcd6c2;--mute:#b8b19c;--ph:#b8b19c;--hi:#f2b632;--card:#2f2b25;--line:#2f2b25;--raised:#403a31;--tileA:#2f2b25;--tileB:#2f2b25;--tileC:#2f2b25;--foot:#1c1a16;--field:#8d8673;--focus:#f2b632;--surface:var(--card);--muted:var(--mute);--red:var(--hi);--hero:var(--card);--shadow:none}}
-:root[data-theme=dark]{color-scheme:dark;--bg:#24211c;--ink:#fffeea;--soft:#dcd6c2;--mute:#b8b19c;--ph:#b8b19c;--hi:#f2b632;--card:#2f2b25;--line:#2f2b25;--raised:#403a31;--tileA:#2f2b25;--tileB:#2f2b25;--tileC:#2f2b25;--foot:#1c1a16;--field:#8d8673;--focus:#f2b632;--surface:var(--card);--muted:var(--mute);--red:var(--hi);--hero:var(--card);--shadow:none}
-:root[data-theme=light]{color-scheme:light;--bg:#fffeea;--ink:#2b2621;--soft:#4a423a;--mute:#6e675a;--ph:#6e675a;--hi:#8f2416;--card:#fff;--line:#ece5cc;--raised:#f6efd9;--tileA:#fbecc4;--tileB:#ffe6cf;--tileC:#fde4df;--foot:#2b2621;--field:#8a8270;--focus:#8f2416;--surface:var(--card);--muted:var(--mute);--red:var(--hi);--hero:var(--card);--shadow:none}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#141716;--ink:#eeeae2;--soft:#d0d4d1;--mute:#a7ada7;--ph:#a7ada7;--hi:#f2b632;--card:#1e2320;--line:#2a302c;--raised:#292f2b;--tileA:#1e2320;--tileB:#1e2320;--tileC:#1e2320;--foot:#0e100f;--field:#8a908b;--focus:#f2b632;--surface:var(--card);--muted:var(--mute);--red:var(--hi);--hero:var(--card);--shadow:none}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#141716;--ink:#eeeae2;--soft:#d0d4d1;--mute:#a7ada7;--ph:#a7ada7;--hi:#f2b632;--card:#1e2320;--line:#2a302c;--raised:#292f2b;--tileA:#1e2320;--tileB:#1e2320;--tileC:#1e2320;--foot:#0e100f;--field:#8a908b;--focus:#f2b632;--surface:var(--card);--muted:var(--mute);--red:var(--hi);--hero:var(--card);--shadow:none}
+:root[data-theme=light]{color-scheme:light;--bg:#fffeea;--ink:#20211f;--soft:#3f443f;--mute:#686a65;--ph:#686a65;--hi:#8f2416;--card:#fff;--line:#e7e4de;--raised:#f4f2ed;--tileA:#fbecc4;--tileB:#ffe6cf;--tileC:#fde4df;--foot:#171918;--field:#868b86;--focus:#8f2416;--surface:var(--card);--muted:var(--mute);--red:var(--hi);--hero:var(--card);--shadow:none}
 
 /* Basis */
 body{font-family:var(--font);font-size:17px;line-height:1.6;background:var(--bg);color:var(--ink)}
@@ -113,7 +113,7 @@ h3{font-size:1.375rem}
 .site-footer{background:var(--foot);color:#fffeea;margin-top:2rem}
 .site-footer-inner{max-width:1200px;margin:0 auto;padding:48px 24px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:32px;font-size:15px}
 .site-footer .footer-org{font-size:22px;font-weight:700;color:var(--yellow);margin:0}
-.site-footer .footer-meta{color:#b8b19c;margin:.25rem 0}
+.site-footer .footer-meta{color:#a7ada7;margin:.25rem 0}
 .site-footer a{color:#fffeea}
 .footer-links,.footer-channels{display:flex;flex-wrap:wrap;gap:6px 18px;list-style:none;margin:.5rem 0 0;padding:0}
 .footer-channels{max-width:560px;margin:0}
