@@ -1,8 +1,13 @@
 import {websiteOrigin,publicIndexingEnabled,indexablePublicPath,accountsEnabled} from '@/lib/deployment-config';
 import {resolveLegacyRedirect} from '@/lib/legacy-redirect';
+import {publicRedirect} from '@/lib/public-redirects';
 import {NextResponse,type NextRequest} from 'next/server';
 import {createServerClient} from '@supabase/ssr';
 export async function proxy(request:NextRequest){
+ if(['GET','HEAD'].includes(request.method)){
+  const moved=await publicRedirect(request.headers.get('host'),request.nextUrl.pathname,request.nextUrl.search.slice(1));
+  if(moved){const headers={'Cache-Control':moved.status===307?'private, no-store, max-age=0':'public, max-age=3600'};return moved.location===null?new NextResponse(request.method==='HEAD'?null:'Deze pagina bestaat niet meer.',{status:410,headers:{...headers,'Content-Type':'text/plain; charset=utf-8'}}):NextResponse.redirect(moved.location,{status:moved.status,headers});}
+ }
  const nonce=Buffer.from(crypto.randomUUID()).toString('base64');
  const csp=`default-src 'self'; script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${process.env.NODE_ENV==='development'?" 'unsafe-eval'":''}; style-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'`;
  const forwarded=new Headers(request.headers);forwarded.set('x-nonce',nonce);forwarded.set('Content-Security-Policy',csp);

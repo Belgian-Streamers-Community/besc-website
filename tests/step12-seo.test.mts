@@ -75,6 +75,7 @@ test('Runtime response headers retain DEV noindex and private-route noindex when
  const proxyCode=ts.transpileModule(readFileSync(new URL('../src/proxy.ts',import.meta.url),'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText;
  const {createRequire}=await import('node:module');const native=createRequire(import.meta.url);
  runInNewContext(proxyCode,{module:proxyModule,exports:proxyModule.exports,process:{env:config},Buffer,Headers,crypto:webcrypto,require:(key:string)=>{
+  if(key==='@/lib/public-redirects')return {publicRedirect:async()=>null};
   if(key==='@/lib/deployment-config')return deployment;
   if(key==='@/lib/legacy-redirect')return {resolveLegacyRedirect:()=>{throw Error('No legacy operation');}};
   if(key==='@supabase/ssr')return {createServerClient:()=>{throw Error('No authentication request');}};
